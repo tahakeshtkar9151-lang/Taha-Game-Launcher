@@ -1,0 +1,44 @@
+name: Build Taha Game Launcher
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: دریافت فایل‌ها
+        uses: actions/checkout@v4
+
+      - name: آماده‌سازی جاوا
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: استخراج پروژه
+        run: |
+          mkdir project
+          unzip -q Taha_Game_Launcher_Ready.zip -d project
+
+      - name: آماده‌سازی اندروید
+        uses: android-actions/setup-android@v3
+
+      - name: نصب ابزارهای اندروید
+        run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: آماده‌سازی Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: ساخت فایل APK
+        run: |
+          cd project
+          gradle --no-daemon assembleDebug
+
+      - name: ذخیره فایل APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Taha-Game-Launcher-APK
+          path: project/app/build/outputs/apk/debug/app-debug.apk
