@@ -27,7 +27,10 @@ jobs:
       - name: آماده‌سازی اندروید
         uses: android-actions/setup-android@v4
         with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
           
           
     
@@ -36,16 +39,15 @@ jobs:
       - name: آماده‌سازی Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: پیدا کردن و ساخت پروژه
+      - name: ساخت فایل APK
         run: |
-          PROJECT_DIR=$(find "$GITHUB_WORKSPACE/project" -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit | xargs dirname)
-
-          if [ -z "$PROJECT_DIR" ]; then
-            echo "Gradle project not found!"
+          SETTINGS_FILE=$(find "$GITHUB_WORKSPACE/project" -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit)
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "Gradle settings file not found"
             find "$GITHUB_WORKSPACE/project" -maxdepth 4 -type f
             exit 1
           fi
-
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
           cd "$PROJECT_DIR"
           gradle --no-daemon assembleDebug
 
@@ -53,4 +55,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Taha-Game-Launcher-APK
-          path: project/**/app/build/outputs/apk/debug/app-debug.apk
+          path: project/**/build/outputs/apk/debug/*.apk
