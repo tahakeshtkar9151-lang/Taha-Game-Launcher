@@ -36,13 +36,21 @@ jobs:
       - name: آماده‌سازی Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: ساخت فایل APK
+      - name: پیدا کردن و ساخت پروژه
         run: |
-          cd project
+          PROJECT_DIR=$(find "$GITHUB_WORKSPACE/project" -type f \( -name settings.gradle -o -name settings.gradle.kts \) -print -quit | xargs dirname)
+
+          if [ -z "$PROJECT_DIR" ]; then
+            echo "Gradle project not found!"
+            find "$GITHUB_WORKSPACE/project" -maxdepth 4 -type f
+            exit 1
+          fi
+
+          cd "$PROJECT_DIR"
           gradle --no-daemon assembleDebug
 
       - name: ذخیره فایل APK
         uses: actions/upload-artifact@v4
         with:
           name: Taha-Game-Launcher-APK
-          path: project/app/build/outputs/apk/debug/app-debug.apk
+          path: project/**/app/build/outputs/apk/debug/app-debug.apk
